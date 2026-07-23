@@ -1,33 +1,61 @@
 video:
-  path: ''
+  paths:
+  - /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL37.mp4
+  - /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL34.mp4
+  - /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL35.mp4
+download:
+  last_url: ''
+  save_dir: D:\movies
+  auto_add: true
+  auto_combine: false
+  download_mode: full
+  process_mode: none
+  concurrent_downloads: 1
+  time_range_start: 0
+  time_range_end: 300
 highlights:
-  clip_time: 10
-  output: ''
-  max_duration: 420
+  clip_time: 0
+  output: FM_MONDIAL36_highlight.mp4
+  max_duration: 300
   exact_duration: 0
   keep_temp: false
+  render_mode: cpu
   skip_highlights: false
+  auto_min_clip: 2
+  auto_max_clip: 30
+  auto_merge_gap: 2
+  use_time_range: false
+  range_start_pct: 0
+  range_end_pct: 100
 scoring:
-  scene_points: 0
-  motion_event_points: 0
-  motion_peak_points: 0
-  audio_peak_points: 0
+  scene_points: 5
+  motion_event_points: 3
+  motion_peak_points: 5
+  audio_peak_points: 8
   keyword_points: 0
   transcript_points: 0
   object_points: 0
   action_points: 0
+  beginning_points: 0
+  ending_points: 0
+  beginning_seconds: 60
+  ending_seconds: 120
   multi_signal_boost: 1.2
   min_signals_for_boost: 2
 actions:
   interesting: []
+  require_objects: false
 objects:
-  interesting: []
+  interesting:
+  - peron
+  confidence: 30
 keywords:
   transcript_file: transcript.txt
   interesting: []
 transcript:
-  enabled: false
-  model: base
+  enabled: true
+  model: large
+  source_lang: auto
   search_keywords: []
 subtitles:
   enabled: false
@@ -35,6 +63,19 @@ subtitles:
   target_lang: pl
 advanced:
   frame_skip: 5
+  vr_mode: false
   object_frame_skip: 10
-  yolo_pt_path: ''
-  openvino_model_folder: ''
+  sample_rate: 5
+  yolo_type: standard
+  yolo_model_size: n
+  yolo_custom_model_path: ''
+  action_backend: auto
+  r3d_model: r3d_18
+  action_models: intel_only
+visualization:
+  draw_object_boxes: false
+  draw_action_labels: false
+avoid:
+  face_recognition_enabled: false
+ui:
+  suppress_no_cache_warning: false

@@ -37,13 +37,27 @@ def format_timestamp_srt(seconds: float) -> str:
 # --------------------------
 
 def clean_subtitle_text(text: str, max_line_chars=50) -> str:
-    """Clean and format subtitle text"""
+    """Clean and format subtitle text — Arabic & Latin script aware."""
     text = re.sub(r'\s+', ' ', text.strip())
-    text = re.sub(r'([.!?])([A-Za-zĄąĆćĘęŁłŃńÓóŚśŹźŻż])', r'\1 \2', text)
-    text = re.sub(r'(,)([^\s])', r'\1 \2', text)
+
+    # --- Arabic character detection ---
+    _ARABIC_RE = re.compile(r'[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]')
+    is_arabic = bool(_ARABIC_RE.search(text))
+
+    if is_arabic:
+        # Arabic: add space after Arabic punctuation marks (.، ؟ !)
+        text = re.sub(r'([.؟!\u06d4\u061f\u0021\u060c\u002c])([\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff])', r'\1 \2', text)
+        # Don't force uppercase on Arabic
+    else:
+        # Latin: add space after sentence-ending punctuation
+        text = re.sub(r'([.!?])([A-Za-zĄąĆćĘęŁłŃńÓóŚśŹźŻż])', r'\1 \2', text)
+        text = re.sub(r'(,)([^\s])', r'\1 \2', text)
+
     text = re.sub(r'^[-\s]*', '', text)
     text = re.sub(r'[-\s]*$', '', text)
-    if text:
+
+    # Capitalize first letter only for Latin scripts
+    if text and not is_arabic:
         text = text[0].upper() + text[1:]
 
     # Split into lines

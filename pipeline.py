@@ -1768,11 +1768,13 @@ def run_highlighter(video_path, sample_rate=5, gui_config: dict = None,
                 min_clip=float(gui_config.get("auto_min_clip", 1.5)),
                 max_clip=float(gui_config.get("auto_max_clip", 30.0)),
                 merge_gap=float(gui_config.get("auto_merge_gap", 1.5)),
+                transcript_segments=transcript_segments if TRANSCRIPT_AVAILABLE and USE_TRANSCRIPT else None,
+                max_expand_boundary=float(gui_config.get("auto_expand_boundary", 4.0)),
                 log_fn=log,
             )
             
         else:
-            # ========== FIXED-WINDOW MODE (original logic) ==========
+            # ========== FIXED-WINDOW MODE (transcript-aware) ==========
             # Only use scored seconds depending on mode
             if duration_mode == "EXACT":
                 candidate_indices = np.arange(len(score))
@@ -1791,6 +1793,18 @@ def run_highlighter(video_path, sample_rate=5, gui_config: dict = None,
 
             segments = []
             used_seconds = set()
+            
+            # --- Transcript boundary snapping ---
+            _HAS_TRANSCRIPT = TRANSCRIPT_AVAILABLE and USE_TRANSCRIPT and transcript_segments
+            if _HAS_TRANSCRIPT:
+                try:
+                    from modules.sentence_boundary import expand_clip_to_sentence_boundaries
+                    _SNAP_BOUNDARY = True
+                    log(f"📝 Transcript boundary snapping enabled (Arabic & multilingual safe)")
+                except ImportError:
+                    _SNAP_BOUNDARY = False
+            else:
+                _SNAP_BOUNDARY = False
 
             for sec in top_indices_all:
                 if sec in used_seconds:
@@ -1804,6 +1818,16 @@ def run_highlighter(video_path, sample_rate=5, gui_config: dict = None,
                 if end - start < CLIP_TIME and start > 0:
                     start = max(0, end - CLIP_TIME)
 
+                # --- Transcript-aware boundary snapping ---
+                if _SNAP_BOUNDARY:
+                    snap_start, snap_end = expand_clip_to_sentence_boundaries(
+                        start, end, transcript_segments,
+                        max_expand_per_side=3.0,
+                    )
+                    # Only use snapped boundaries if they don't explode past the window
+                    if snap_end - snap_start <= CLIP_TIME * 2:
+                        start, end = snap_start, snap_end
+
                 if any(s in used_seconds for s in range(int(start), int(end))):
                     continue
 
@@ -1812,7 +1836,16 @@ def run_highlighter(video_path, sample_rate=5, gui_config: dict = None,
                 if remaining <= 0:
                     break
                 if end - start > remaining:
-                    end = start + remaining
+                    # When trimming for budget, still try to snap the end
+                    raw_end = start + remaining
+                    if _SNAP_BOUNDARY:
+                        from modules.sentence_boundary import snap_boundary_to_transcript
+                        safe_end = snap_boundary_to_transcript(
+                            raw_end, transcript_segments, side="end", max_adjust=3.0
+                        )
+                        end = safe_end if safe_end >= start + 0.5 else raw_end
+                    else:
+                        end = raw_end
 
                 segments.append((start, end))
                 for s in range(int(start), int(end)):

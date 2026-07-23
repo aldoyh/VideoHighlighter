@@ -25,7 +25,7 @@ Usage:
 """
 
 import numpy as np
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 
 # ---------------------------------------------------------------------------
@@ -318,14 +318,27 @@ def constrain_regions(regions, score_arr, video_duration, min_dur=1.5, max_dur=3
 # ---------------------------------------------------------------------------
 # 7. Select non-overlapping regions to fill the duration budget
 # ---------------------------------------------------------------------------
-def select_regions(regions, target_duration, duration_mode="MAX"):
+def select_regions(regions, target_duration, duration_mode="MAX",
+                   transcript_segments=None, max_expand_per_boundary=4.0):
     """
     Greedy: pick highest-density regions first, skipping any that TRULY overlap
     (share time) with an already-selected one. Abutting clips (split sub-windows)
     are allowed so they can fill the budget back-to-back.
+    
+    Args:
+        transcript_segments: Optional Whisper segments for boundary snapping.
+        max_expand_per_boundary: Max seconds to expand each boundary.
     """
     if not regions:
         return [], []
+    
+    # Import boundary snapping
+    try:
+        from modules.sentence_boundary import expand_clip_to_sentence_boundaries, is_cut_safe
+        _HAS_BOUNDARY = True
+    except ImportError:
+        _HAS_BOUNDARY = False
+        transcript_segments = None
 
     def _shares_time(a, b):
         return min(a.end, b.end) - max(a.start, b.start) > 0.0
@@ -344,10 +357,45 @@ def select_regions(regions, target_duration, duration_mode="MAX"):
         if remaining <= 0:
             break
         actual_end = r.end
+        actual_start = r.start
         if r.duration > remaining:
+            # Hard limit: cannot exceed budget
             actual_end = r.start + remaining
-        selected.append(Region(r.start, actual_end, r.score, r.sources))
-        total_dur += actual_end - r.start
+            actual_start = r.start
+        
+        # --- Transcript-aware boundary snapping ---
+        if _HAS_BOUNDARY and transcript_segments and r.duration > 0:
+            new_start, new_end = expand_clip_to_sentence_boundaries(
+                actual_start, actual_end, transcript_segments,
+                max_expand_per_side=max_expand_per_boundary,
+            )
+            snapped_dur = new_end - new_start
+            if snapped_dur <= remaining + max_expand_per_boundary:
+                # Full snap fits within budget tolerance
+                actual_start, actual_end = new_start, new_end
+            else:
+                # Budget is tight — snap START only (to avoid cutting into a word)
+                # and trim END with sentence awareness
+                if new_start < actual_start and new_start >= 0:
+                    actual_start = new_start
+                # Try to snap end without exceeding budget
+                from modules.sentence_boundary import snap_boundary_to_transcript
+                safe_end = snap_boundary_to_transcript(
+                    actual_end, transcript_segments, side="end", max_adjust=2.0
+                )
+                if safe_end > actual_end and safe_end - actual_start <= remaining + 2.0:
+                    actual_end = safe_end
+                # Final clamp to remaining budget
+                if actual_end - actual_start > remaining:
+                    raw_end = actual_start + remaining
+                    # One last attempt to snap the trimmed end
+                    safe_trimmed = snap_boundary_to_transcript(
+                        raw_end, transcript_segments, side="end", max_adjust=1.5
+                    )
+                    actual_end = safe_trimmed if safe_trimmed >= actual_start + 0.5 else raw_end
+        
+        selected.append(Region(actual_start, actual_end, r.score, r.sources))
+        total_dur += actual_end - actual_start
         if duration_mode == "EXACT" and total_dur >= target_duration:
             break
 
@@ -372,6 +420,8 @@ def build_auto_segments(
     min_clip=1.5,
     max_clip=30.0,
     merge_gap=1.5,
+    transcript_segments=None,
+    max_expand_boundary=4.0,
     log_fn=print,
 ):
     """
@@ -392,6 +442,12 @@ def build_auto_segments(
     min_clip : float — minimum region duration after constraining
     max_clip : float — maximum single region duration
     merge_gap : float — merge regions within this many seconds
+    transcript_segments : optional list of Whisper transcript segments
+        (each dict with 'start', 'end', 'text'). When provided, clip
+        boundaries are snapped to segment boundaries to avoid cutting
+        mid-word in Arabic and other languages.
+    max_expand_boundary : float — max seconds to expand each clip side
+        when snapping to transcript boundaries.
     log_fn : callable
 
     Returns
@@ -460,14 +516,18 @@ def build_auto_segments(
            f"(min={min_clip}s, max={max_clip}s)")
 
     # --- Step 4: Select best non-overlapping regions within budget ---
-    segments, selected_regions = select_regions(constrained, target_duration, duration_mode)
+    # (transcript-aware: boundaries snapped to avoid cutting mid-word)
+    segments, selected_regions = select_regions(
+        constrained, target_duration, duration_mode,
+        transcript_segments=transcript_segments,
+        max_expand_per_boundary=max_expand_boundary,
+    )
 
     total_dur = sum(e - s for s, e in segments)
     log_fn(f"   Selected {len(segments)} segments, total {total_dur:.1f}s "
            f"(target: {target_duration}s, mode: {duration_mode})")
 
     # --- Debug: show what was selected ---
-    from collections import Counter
     for i, reg in enumerate(selected_regions):
         s_mm = f"{int(reg.start)//60:02d}:{int(reg.start)%60:02d}"
         e_mm = f"{int(reg.end)//60:02d}:{int(reg.end)%60:02d}"
