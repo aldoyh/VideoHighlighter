@@ -5,7 +5,6 @@ import random
 import whisper
 import cv2
 from typing import List, Dict, Optional
-from googletrans import Translator
 
 # --------------------------
 # VIDEO & TIMESTAMP UTILITIES
@@ -521,7 +520,8 @@ def translate_segments(segments, source_lang="en", target_lang="pl"):
 
     # --- Fallback: googletrans ---
     try:
-        translator = Translator()
+        from googletrans import Translator as GoogletransTranslator
+        translator = GoogletransTranslator()
         print("🌐 Using googletrans for translation (LLM not available)")
     except Exception as e:
         print(f"❌ No translation backend available: {e}")
