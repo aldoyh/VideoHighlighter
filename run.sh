@@ -26,6 +26,7 @@ check_missing_imports() {
 import importlib.util
 
 required = ["numpy", "yaml", "cv2", "tqdm", "requests", "bs4", "selenium", "PySide6"]
+required += ["torch", "ultralytics", "openvino"]
 missing = [mod for mod in required if importlib.util.find_spec(mod) is None]
 print(" ".join(missing))
 PY
@@ -41,6 +42,9 @@ module_to_package() {
         bs4) echo "beautifulsoup4" ;;
         selenium) echo "selenium" ;;
         PySide6) echo "PySide6" ;;
+        torch) echo "torch" ;;
+        ultralytics) echo "ultralytics" ;;
+        openvino) echo "openvino==2026.2.1" ;;
         *) echo "" ;;
     esac
 }
