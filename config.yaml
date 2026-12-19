@@ -1,8 +1,6 @@
 video:
   paths:
   - /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL37.mp4
-  - /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL34.mp4
-  - /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL35.mp4
 download:
   last_url: ''
   save_dir: D:\movies
@@ -78,4 +76,4 @@ visualization:
 avoid:
   face_recognition_enabled: false
 ui:
-  suppress_no_cache_warning: false
+  suppress_no_cache_warning: true

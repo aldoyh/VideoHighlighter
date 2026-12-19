@@ -1,0 +1,57 @@
+[23:23:55.954] ============================================================
+[23:23:55.955] 🚀 TIMELINE VIEWER STARTING
+[23:23:55.955] ============================================================
+[23:23:55.955] Python version: 3.12.16 (main, Oct 25 2026, 18:24:37) [Clang 21.0.0 (clang-2100.3.34.2)]
+[23:23:55.955] Current working directory: /Users/aldoyh/Sites/RADIOBH/VideoHighlighter
+[23:23:55.955] Script location: /Users/aldoyh/Sites/RADIOBH/VideoHighlighter/signal_timeline_viewer.py
+[23:23:59.508] SignalTimelineWindow.__init__ CALLED with video_path=/Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL37.mp4
+[23:23:59.508]   cache_data provided: True
+[23:23:59.508] 
+============================================================
+[23:23:59.508] 🔍 [TIMELINE] SignalTimelineWindow.__init__ START
+[23:23:59.508] ============================================================
+[23:23:59.508]   - video_path: /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL37.mp4
+[23:23:59.508]   - cache_data provided: True
+[23:23:59.508]   - cache_data type: <class 'dict'>
+[23:23:59.508]   - cache_data keys: None
+[23:23:59.509]   ✓ Using provided cache_data
+[23:23:59.509] 
+  📊 FINAL CACHE DATA STATE:
+[23:23:59.509]   - self.cache_data is None? False
+[23:23:59.509]   - video_duration from cache: 0
+[23:23:59.509]   - Attempting to get duration from video file...
+[23:23:59.515]   - Got video duration from file: 1.0s
+[23:23:59.515] 
+🔍 [TIMELINE] get_cache_instance
+[23:23:59.516]   - Cache directory contains 4 cache files:
+[23:23:59.516]     - 61b29f4b3c16dc09fb0fbac155eef2c4977878d032e52ffe2c757ec012c43612.79725fd7b1fbdd60.cache.json (1569.9 KB)
+[23:23:59.526]       Keys: dict_keys(['video_path', 'video_hash', 'cached_at', 'cache_version', 'cache_complete', 'analysis_signature', 'analysis_parameters', 'video_metadata', 'transcript', 'keyword_matches', 'objects', 'actions', 'actions_all', 'scenes', 'motion_events', 'motion_peaks', 'pipeline_version', 'cache_flags', 'audio', 'audio_peaks', 'highlight_history', 'highlight_segments', 'highlight_metadata'])
+[23:23:59.526]       Video: /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL35.mp4
+[23:23:59.526]     - 7f3dcd8d4eee7456f2fcc93302c8461ea2595ee46f6d9fe1fa0241859f4fa079.79725fd7b1fbdd60.cache.json (1511.9 KB)
+[23:23:59.535]       Keys: dict_keys(['video_path', 'video_hash', 'cached_at', 'cache_version', 'cache_complete', 'analysis_signature', 'analysis_parameters', 'video_metadata', 'transcript', 'keyword_matches', 'objects', 'actions', 'actions_all', 'scenes', 'motion_events', 'motion_peaks', 'pipeline_version', 'cache_flags', 'audio', 'audio_peaks', 'highlight_history', 'highlight_segments', 'highlight_metadata'])
+[23:23:59.536]       Video: /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL37.mp4
+[23:23:59.536]     - 38118a0e46e5942ba51eb2c3fb9ef7d5cdee6509d02ffbd0c79ea38dc14b90b6.79725fd7b1fbdd60.cache.json (1607.9 KB)
+[23:23:59.546]       Keys: dict_keys(['video_path', 'video_hash', 'cached_at', 'cache_version', 'cache_complete', 'analysis_signature', 'analysis_parameters', 'video_metadata', 'transcript', 'keyword_matches', 'objects', 'actions', 'actions_all', 'scenes', 'motion_events', 'motion_peaks', 'pipeline_version', 'cache_flags', 'audio', 'audio_peaks', 'highlight_history', 'highlight_segments', 'highlight_metadata'])
+[23:23:59.546]       Video: /Users/aldoyh/Library/CloudStorage/OneDrive-InformationAffairsAuthority/ASSETS_PUBLIC/FM_MONDIAL/FM_MONDIAL34.mp4
+[23:23:59.546]     - f74f6a61ee7ffd78c9d2ba5d6805bc4c4fc1211d749e8ac96c23c21f12b1e5ea.79725fd7b1fbdd60.cache.json (1577.5 KB)
+[23:23:59.556]       Keys: dict_keys(['video_path', 'video_hash', 'cached_at', 'cache_version', 'cache_complete', 'analysis_signature', 'analysis_parameters', 'video_metadata', 'transcript', 'keyword_matches', 'objects', 'actions', 'actions_all', 'scenes', 'motion_events', 'motion_peaks', 'pipeline_version', 'cache_flags', 'audio', 'audio_peaks', 'highlight_history', 'highlight_segments', 'highlight_metadata'])
+[23:23:59.557]       Video: /Users/aldoyh/Sites/RADIOBH/ShowSheduler_php/downloads/FM_MONDIAL36.mp4
+[23:23:59.558]   - cache instance: True
+[23:23:59.558] 
+  📊 EXTRACTED INFO:
+[23:23:59.558]   - action_types: []
+[23:23:59.558]   - object_classes: []
+[23:23:59.558]   - waveform loaded: False, length: 0
+[23:23:59.558] 
+  🎨 Initializing UI...
+[23:23:59.562] 🎵 init_ui: Creating scene with waveform data (0 points)
+[23:24:10.402] ✅ Live overlay loaded (0 detections)
+[23:24:10.411] ✅ Precomp overlay manager ready
+[23:24:10.428] ⚠️ No transcript file found next to video
+[23:24:10.447]   ⚠️ No cached waveform or empty waveform, starting extraction...
+[23:24:10.622] ⚠️ Video has NO AUDIO STREAM → no waveform possible
+[23:24:10.623] 
+============================================================
+[23:24:10.623] ✅ [TIMELINE] SignalTimelineWindow.__init__ COMPLETE
+[23:24:10.623] ============================================================
+

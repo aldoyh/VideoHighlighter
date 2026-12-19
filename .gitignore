@@ -22,3 +22,5 @@ models/custom/
 models/clip-vit-base-patch32-ov/
 
 __pycache__/
+
+.venv/

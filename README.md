@@ -51,9 +51,8 @@ Download the latest `.exe` from [Releases](link) — no Python or dependencies r
 
 ## Usage
 
-Linux: python main.py
+macOS / Linux: `./run.sh` (auto-creates `.venv` and installs dependencies)
 Windows: run Videohighlighter.exe
-Mac: I think not working, will fix it one day. DMG file is still generated
 
 ## Discord
 
